@@ -1,0 +1,130 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <span class="globe-icon">🌍</span>
+      <h1>Nominatim Search</h1>
+    </div>
+    <p class="subtitle">Busca de localizações usando OpenStreetMap API</p>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-container">
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        [(ngModel)]="query"
+        (keyup.enter)="searchLocation()"
+        placeholder="Buscar endereço, cidade, país..."
+        class="search-input"
+      />
+      <button
+        (click)="searchLocation()"
+        [disabled]="loading || !query.trim()"
+        class="search-button"
+      >
+        <span *ngIf="!loading">Buscar</span>
+        <span *ngIf="loading" class="spinner">⏳</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Results Grid -->
+  <div *ngIf="results.length > 0" class="results-grid">
+    <div
+      *ngFor="let place of results"
+      class="result-card"
+      (click)="selectPlace(place)"
+    >
+      <div class="card-content">
+        <span class="card-icon">{{ getIcon(place.type) }}</span>
+        <div class="card-details">
+          <h3 class="card-title">{{ place.display_name.split(',')[0] }}</h3>
+          <p class="card-address">{{ formatAddress(place.address) }}</p>
+          <p class="card-address">{{ place.address?.postcode }}</p>
+          <div class="card-meta">
+            <span class="badge">{{ place.type }}</span>
+            <span class="coordinates">
+              📍 {{ (+place.lat).toFixed(4) }}, {{ (+place.lon).toFixed(4) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selected Place Details -->
+  <div *ngIf="selectedPlace" class="details-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Detalhes da Localização</h2>
+        <button (click)="closeDetails()" class="close-button">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-item">
+          <span class="detail-label">Nome:</span>
+          <p class="detail-value">{{ selectedPlace.display_name }}</p>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Tipo:</span>
+          <p class="detail-value">{{ selectedPlace.type }} ({{ selectedPlace.class }})</p>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Coordenadas:</span>
+          <p class="detail-value coordinates-detail">
+            Lat: {{ (+selectedPlace.lat).toFixed(6) }}<br />
+            Lon: {{ (+selectedPlace.lon).toFixed(6) }}
+          </p>
+        </div>
+
+        <div *ngIf="selectedPlace.address" class="detail-item">
+          <span class="detail-label">Endereço Completo:</span>
+          <div class="address-details">
+            <div *ngFor="let entry of getAddressEntries(selectedPlace.address)" class="address-line">
+              <span class="address-key">{{ entry[0] }}:</span>
+              <span class="address-value">{{ entry[1] }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="selectedPlace.boundingbox" class="detail-item">
+          <span class="detail-label">Bounding Box:</span>
+          <p class="detail-value coordinates-detail">
+            [{{ selectedPlace.boundingbox.join(', ') }}]
+          </p>
+        </div>
+      </div>
+
+      <button
+        (click)="openInOSM(selectedPlace.lat, selectedPlace.lon)"
+        class="osm-button"
+      >
+        Ver no OpenStreetMap
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Powered by OpenStreetMap Nominatim API</p>
+    <p>
+      Respeite os
+      <a
+        href="https://operations.osmfoundation.org/policies/nominatim/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        termos de uso
+      </a>
+    </p>
+  </div>
+</div>
